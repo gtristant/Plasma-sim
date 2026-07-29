@@ -1,13 +1,16 @@
 #include "output.h"
 
+#include "species.h"
+
 #include <fstream>
 #include <sstream>
 #include <iostream>
 #include <iomanip>
+#include <vector>
 
 using namespace std;
 
-void Output::fields(World &world) {
+void Output::fields(World &world, vector<Species> &species) {
 	stringstream name;
 	name<<"fields"<<".vti";
 
@@ -45,6 +48,12 @@ void Output::fields(World &world) {
 	out<<"<DataArray Name=\"ef\" NumberOfComponents=\"3\" format=\"ascii\" type=\"Float64\">\n";
 	out<<world.ef;
 	out<<"</DataArray>\n";
+
+	for(Species &sp : species) {
+		out<<"<DataArray Name=\"nd." << sp.name << "\" NumberOfComponents=\"1\" format=\"ascii\" type=\"Float64\">\n";
+		out<<sp.den;
+		out<<"</DataArray>\n";
+	}
 	
 	/*close out tags*/
 	out<<"</PointData>\n";
