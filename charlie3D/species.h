@@ -22,6 +22,23 @@ class Species {
         Species(const std::string &name, double mass, double charge, World &world);
         
         size_t getNumberOfParticles() const {return particles.size();}
+        double getRealParticleCount() const {
+            double count = 0.0;
+            for(const Particle &p : particles) count += p.mpw;
+            return count;
+        }
+        double3 getMomentum() const {
+            double3 mom = {0.0, 0.0, 0.0};
+            for(const Particle &p : particles) mom += p.vel * p.mpw;
+            return mass * mom;
+        }
+        double getKE() const {
+            double ke = 0.0;
+            for(const Particle &p : particles) {
+                ke += p.mpw * (p.vel(0)*p.vel(0) + p.vel(1)*p.vel(1) + p.vel(2)*p.vel(2));
+            }
+            return 0.5 * mass * ke;
+        }
 
         void moveParticles();
 

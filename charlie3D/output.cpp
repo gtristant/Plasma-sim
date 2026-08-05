@@ -12,7 +12,7 @@ using namespace std;
 
 void Output::fields(World &world, vector<Species> &species) {
 	stringstream name;
-	name<<"fields"<<".vti";
+	name<<"results/fields_" << setfill('0') << setw(5) << world.getTs() <<".vti";
 
     /*open output file*/
     ofstream out(name.str());
@@ -60,4 +60,51 @@ void Output::fields(World &world, vector<Species> &species) {
 	out<<"</ImageData>\n";
 	out<<"</VTKFile>\n";
  	out.close();
+}
+
+
+void Output::screenOutput(World &world, std::vector<Species> &species) {
+	cout << "ts: " << world.getTs();
+	for(Species &sp : species) {
+		cout << setprecision(3) << "\t " << sp.name << ":" << sp.getNumberOfParticles();
+	}
+	cout << endl;
+}
+
+namespace Output {
+	std::ofstream f_diag;
+}
+void Output::diagOutput(World &world, std::vector<Species> &species) {
+	using namespace Output;
+
+	if(!f_diag.is_open()) {
+		f_diag.open("runtime_diag.csv");
+		f_diag << std::scientific << std::setprecision(15);
+		f_diag << "ts,time,wall_time";
+		for(Species &sp : species) {
+			f_diag << ",mp_count." << sp.name << ",real_count." << sp.name
+				   << ",px." << sp.name << ",py." << sp.name << ",pz." << sp.name
+				   << ",ke." << sp.name;
+		}
+		f_diag << ",pe,me" << endl;
+	}
+
+	f_diag << world.getTs() << "," << world.getTime() << "," << world.getWallTime();
+
+	double me = 0.0;
+	for(Species &sp : species) {
+		double ke = sp.getKE();
+		me += ke;
+		double3 mom = sp.getMomentum();
+
+		f_diag << "," << sp.getNumberOfParticles() << "," << sp.getRealParticleCount()
+			   << "," << mom[0] << "," << mom[1] << "," << mom[2]
+			   << "," << ke;
+	}
+
+	double pe = world.getPE();
+	me += pe;
+	f_diag << "," << pe << "," << me << "\n";
+
+	if(world.getTs() % 25 == 0) f_diag.flush();
 }

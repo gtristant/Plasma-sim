@@ -8,6 +8,32 @@ Species::Species(const std::string &name, double mass, double charge, World &wor
     name(name), mass(mass), charge(charge),
     den(world.ni, world.nj, world.nk), world(world) {}
 
+void Species::moveParticles() {
+    double dt = world.getDt();
+
+    double3 x0 = world.getX0();
+    double3 xm = world.getXm();
+
+    for(Particle &part : particles) {
+        double3 lc = world.getLogicalCoordinate(part.pos);
+        double3 ef = world.ef.gather(lc);
+
+        part.vel += (charge/mass) * ef * dt;
+        part.pos += part.vel * dt;
+
+        for(int i=0;i<3;i++) {
+            if(part.pos[i] < x0[i]) {
+                part.pos[i] = 2 * x0[i] - part.pos[i];
+                part.vel[i] *= -1.0;
+            }
+            if(part.pos[i] > xm[i]) {
+                part.pos[i] = 2 * xm[i] - part.pos[i];
+                part.vel[i] *= -1.0;
+            }
+        }
+    }
+}
+
 void Species::computeNumberDensity() {
     den = 0;
     for(Particle &part : particles) {
@@ -19,6 +45,13 @@ void Species::computeNumberDensity() {
 }
 
 void Species::addParticle(double3 pos, double3 vel, double mpw) {
+    if(!world.inBounds(pos)) return;
+
+    double3 lc = world.getLogicalCoordinate(pos);
+    double3 ef = world.ef.gather(lc);
+
+    vel -= 0.5 * (charge/mass) * ef * world.getDt();
+
     particles.emplace_back(pos, vel, mpw);
 }
 
@@ -53,9 +86,9 @@ void Species::loadParticlesBoxQS(double3 x1,double3 x2,double num_den,int3 num_s
 
     particles.reserve(num_sim_tot);
 
-    for(int i=0;i<num_sim[0]-1;i++){
-        for(int j=0;j<num_sim[1]-1;j++){
-            for(int k=0;k<num_sim[2]-1;k++){
+    for(int i=0;i<num_sim[0];i++){
+        for(int j=0;j<num_sim[1];j++){
+            for(int k=0;k<num_sim[2];k++){
                 double3 pos;
                 pos[0] = x1[0] + i*di;
                 pos[1] = x1[1] + j*dj;

@@ -10,8 +10,16 @@ using namespace Const;
 World::World(int ni, int nj, int nk) :
     ni(ni), nj(nj), nk(nk), nn{ni, nj, nk},
     V(ni, nj, nk), rho(ni, nj, nk), ef(ni, nj, nk),
-    node_volumes(ni, nj, nk) {}
+    node_volumes(ni, nj, nk) {
+        start_time = std::chrono::high_resolution_clock::now();
+    }
 
+bool World::inBounds(double3 x) const {
+    for(int i = 0; i < 3; i++) {
+        if(x[i] < x0[i] || x[i] > xm[i]) return false;
+    }
+    return true;
+}
 
 void World::computeChargeDensity(std::vector<Species> &species) {
     rho = 0;

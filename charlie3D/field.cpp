@@ -149,12 +149,28 @@ void Field_<T>::scatter(double3 lc, double value) {
     int j = (int) lc[1]; double dj = lc[1] - j;
     int k = (int) lc[2]; double dk = lc[2] - k;
 
-    data[i][j][k] = value * (1 - di) * (1 - dj) * (1 - dk);
-    data[i+1][j][k] = value * di * (1 - dj) * (1 - dk);
-    data[i+1][j+1][k] = value * di * dj * (1 - dk);
-    data[i][j+1][k] = value * (1 - di) * (1 - dj) * (1 - dk);
-    data[i][j][k+1] = value * (1 - di) * (1 - dj) * dk;
-    data[i+1][j][k+1] = value * di * (1 - dj) * dk;
-    data[i+1][j+1][k+1] = value * di * dj * dk;
-    data[i][j+1][k+1] = value * (1 - di) * dj * dk;
+    data[i][j][k] += value * (1 - di) * (1 - dj) * (1 - dk);
+    data[i+1][j][k] += value * di * (1 - dj) * (1 - dk);
+    data[i+1][j+1][k] += value * di * dj * (1 - dk);
+    data[i][j+1][k] += value * (1 - di) * dj * (1 - dk);
+    data[i][j][k+1] += value * (1 - di) * (1 - dj) * dk;
+    data[i+1][j][k+1] += value * di * (1 - dj) * dk;
+    data[i+1][j+1][k+1] += value * di * dj * dk;
+    data[i][j+1][k+1] += value * (1 - di) * dj * dk;
+}
+
+template <typename T>
+T Field_<T>::gather(double3 lc) {
+    int i = (int) lc[0]; double di = lc[0] - i;
+    int j = (int) lc[1]; double dj = lc[1] - j;
+    int k = (int) lc[2]; double dk = lc[2] - k;
+    
+    return data[i][j][k] * (1 - di) * (1 - dj) * (1 - dk) +
+           data[i+1][j][k] * di * (1 - dj) * (1 - dk) +
+           data[i+1][j+1][k] * di * dj * (1 - dk) +
+           data[i][j+1][k] * (1 - di) * dj * (1 - dk) +
+           data[i][j][k+1] * (1 - di) * (1 - dj) * dk +
+           data[i+1][j][k+1] * di * (1 - dj) * dk +
+           data[i+1][j+1][k+1] * di * dj * dk +
+           data[i][j+1][k+1] * (1 - di) * dj * dk;
 }

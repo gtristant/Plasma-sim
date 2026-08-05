@@ -34,6 +34,7 @@ class Field_ {
         friend std::ostream& operator<<(std::ostream &out, const Field_<S>& f);
 
         void scatter(double3 lc, double value);
+        T gather(double3 lc);
 
     protected:
         int ni, nj, nk;
